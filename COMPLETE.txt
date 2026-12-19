@@ -1,0 +1,1324 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+local LocalPlayer = Players.LocalPlayer
+
+-- Safe Parent Check
+local parentGui = gethui and gethui() or game:GetService("CoreGui") or LocalPlayer:WaitForChild("PlayerGui")
+
+-- 1. ScreenGui बनाएं
+local IntroGui = Instance.new("ScreenGui")
+IntroGui.Name = "RehanSarkarIntro"
+IntroGui.ResetOnSpawn = false
+IntroGui.IgnoreGuiInset = true
+IntroGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+IntroGui.Parent = parentGui
+
+-- 2. एनिमेटेड ब्लैक-ग्रे बैकग्राउंड
+local Overlay = Instance.new("Frame")
+Overlay.Name = "DarkOverlay"
+Overlay.Parent = IntroGui
+Overlay.Size = UDim2.fromScale(1, 1)
+Overlay.BackgroundColor3 = Color3.fromRGB(10, 10, 13)
+Overlay.BackgroundTransparency = 1
+Overlay.BorderSizePixel = 0
+Overlay.ClipsDescendants = true
+
+local BgGrad = Instance.new("UIGradient")
+BgGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 18, 22)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(35, 12, 16)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 13))
+})
+BgGrad.Parent = Overlay
+
+-- बैकग्राउंड रोटेशन
+task.spawn(function()
+    while IntroGui and IntroGui.Parent do
+        BgGrad.Rotation = (BgGrad.Rotation + 1.5) % 360
+        task.wait(0.02)
+    end
+end)
+
+-- A. रडार पल्स वेव्स (Pulse Rings)
+task.spawn(function()
+    while IntroGui and IntroGui.Parent do
+        local Ring = Instance.new("Frame")
+        Ring.Parent = Overlay
+        Ring.AnchorPoint = Vector2.new(0.5, 0.5)
+        Ring.Position = UDim2.fromScale(0.5, 0.5)
+        Ring.Size = UDim2.fromOffset(100, 100)
+        Ring.BackgroundTransparency = 1
+        Ring.ZIndex = 1
+
+        local RingCorner = Instance.new("UICorner")
+        RingCorner.CornerRadius = UDim.new(1, 0)
+        RingCorner.Parent = Ring
+
+        local RingStroke = Instance.new("UIStroke")
+        RingStroke.Thickness = 1.8
+        RingStroke.Color = Color3.fromRGB(255, 35, 55)
+        RingStroke.Transparency = 0.35
+        RingStroke.Parent = Ring
+
+        local expand = TweenService:Create(Ring, TweenInfo.new(2.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Size = UDim2.fromOffset(900, 900)
+        })
+        local fade = TweenService:Create(RingStroke, TweenInfo.new(2.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Transparency = 1
+        })
+
+        expand:Play()
+        fade:Play()
+        Debris:AddItem(Ring, 2.2)
+        task.wait(0.75)
+    end
+end)
+
+-- B. तैरते हुए पार्टिकल्स (Floating Particles)
+task.spawn(function()
+    while IntroGui and IntroGui.Parent do
+        local Dot = Instance.new("Frame")
+        local size = math.random(2, 5)
+        Dot.Parent = Overlay
+        Dot.Size = UDim2.fromOffset(size, size)
+        Dot.Position = UDim2.new(math.random(), 0, 1.05, 0)
+        Dot.BackgroundColor3 = (math.random(1, 3) == 1) and Color3.fromRGB(255, 45, 65) or Color3.fromRGB(220, 220, 230)
+        Dot.BackgroundTransparency = math.random(2, 5) / 10
+        Dot.BorderSizePixel = 0
+        Dot.ZIndex = 1
+
+        local DotCorner = Instance.new("UICorner")
+        DotCorner.CornerRadius = UDim.new(1, 0)
+        DotCorner.Parent = Dot
+
+        local duration = math.random(25, 45) / 10
+        local targetX = Dot.Position.X.Scale + (math.random(-10, 10) / 100)
+
+        local moveTween = TweenService:Create(Dot, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+            Position = UDim2.new(targetX, 0, -0.05, 0),
+            BackgroundTransparency = 1
+        })
+        moveTween:Play()
+        Debris:AddItem(Dot, duration)
+        task.wait(0.08)
+    end
+end)
+
+-- 3. मुख्य कार्ड (Main Card)
+local Card = Instance.new("Frame")
+Card.Name = "IntroCard"
+Card.Parent = Overlay
+Card.AnchorPoint = Vector2.new(0.5, 0.5)
+Card.Position = UDim2.fromScale(0.5, 0.5)
+Card.Size = UDim2.fromOffset(0, 0)
+Card.BackgroundColor3 = Color3.fromRGB(22, 22, 27)
+Card.BorderSizePixel = 0
+Card.ClipsDescendants = true
+Card.ZIndex = 5
+
+local CardCorner = Instance.new("UICorner")
+CardCorner.CornerRadius = UDim.new(0, 16)
+CardCorner.Parent = Card
+
+local CardBgGrad = Instance.new("UIGradient")
+CardBgGrad.Rotation = 90
+CardBgGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(32, 32, 38)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 14, 18))
+})
+CardBgGrad.Parent = Card
+
+local CardStroke = Instance.new("UIStroke")
+CardStroke.Thickness = 2.4
+CardStroke.Color = Color3.fromRGB(255, 255, 255)
+CardStroke.Parent = Card
+
+local BorderGrad = Instance.new("UIGradient")
+BorderGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 20, 40)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 10, 20)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 45, 60))
+})
+BorderGrad.Parent = CardStroke
+-- 4. सेंटर सर्कुलर प्लेयर अवतार
+local AvatarFrame = Instance.new("Frame")
+AvatarFrame.Parent = Card
+AvatarFrame.AnchorPoint = Vector2.new(0.5, 0)
+AvatarFrame.Position = UDim2.new(0.5, 0, 0, 22)
+AvatarFrame.Size = UDim2.fromOffset(70, 70)
+AvatarFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+AvatarFrame.BorderSizePixel = 0
+AvatarFrame.ZIndex = 6
+
+local AvatarCorner = Instance.new("UICorner")
+AvatarCorner.CornerRadius = UDim.new(1, 0)
+AvatarCorner.Parent = AvatarFrame
+
+local AvatarStroke = Instance.new("UIStroke")
+AvatarStroke.Thickness = 2.8
+AvatarStroke.Color = Color3.fromRGB(255, 255, 255)
+AvatarStroke.Parent = AvatarFrame
+
+local AvatarRingGrad = Instance.new("UIGradient")
+AvatarRingGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 20, 45)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 130, 130)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 0, 20))
+})
+AvatarRingGrad.Parent = AvatarStroke
+
+local AvatarImg = Instance.new("ImageLabel")
+AvatarImg.Parent = AvatarFrame
+AvatarImg.Size = UDim2.fromScale(1, 1)
+AvatarImg.BackgroundTransparency = 1
+AvatarImg.ZIndex = 7
+
+local ImgCorner = Instance.new("UICorner")
+ImgCorner.CornerRadius = UDim.new(1, 0)
+ImgCorner.Parent = AvatarImg
+
+task.spawn(function()
+    local ok, thumb = pcall(function()
+        return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+    end)
+    if ok and thumb then
+        AvatarImg.Image = thumb
+    end
+end)
+
+-- 5. टाइटल: ʀᴇʜᴀɴ ꜱᴀʀᴋᴀʀ 🇹🇹
+local Title = Instance.new("TextLabel")
+Title.Parent = Card
+Title.AnchorPoint = Vector2.new(0.5, 0)
+Title.Position = UDim2.new(0.5, 0, 0, 102)
+Title.Size = UDim2.new(0.9, 0, 0, 32)
+Title.BackgroundTransparency = 1
+Title.Text = "ʀᴇʜᴀɴ ꜱᴀʀᴋᴀʀ 🇹🇹"
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 25
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.ZIndex = 6
+
+local TitleGrad = Instance.new("UIGradient")
+TitleGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 65, 80))
+})
+TitleGrad.Parent = Title
+
+-- 6. सबटाइटल: ALPHA EMPIRE EDITION
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Parent = Card
+Subtitle.AnchorPoint = Vector2.new(0.5, 0)
+Subtitle.Position = UDim2.new(0.5, 0, 0, 134)
+Subtitle.Size = UDim2.new(0.9, 0, 0, 18)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "ALPHA EMPIRE EDITION"
+Subtitle.Font = Enum.Font.GothamBold
+Subtitle.TextSize = 12
+Subtitle.TextColor3 = Color3.fromRGB(235, 60, 75)
+Subtitle.ZIndex = 6
+
+-- 7. रेड प्रोग्रेस बार
+local BarBg = Instance.new("Frame")
+BarBg.Parent = Card
+BarBg.AnchorPoint = Vector2.new(0.5, 0)
+BarBg.Position = UDim2.new(0.5, 0, 0, 166)
+BarBg.Size = UDim2.new(0.78, 0, 0, 7)
+BarBg.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
+BarBg.BorderSizePixel = 0
+BarBg.ZIndex = 6
+
+local BarBgCorner = Instance.new("UICorner")
+BarBgCorner.CornerRadius = UDim.new(1, 0)
+BarBgCorner.Parent = BarBg
+
+local BarFill = Instance.new("Frame")
+BarFill.Parent = BarBg
+BarFill.Size = UDim2.new(0, 0, 1, 0)
+BarFill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BarFill.BorderSizePixel = 0
+BarFill.ZIndex = 7
+
+local BarFillCorner = Instance.new("UICorner")
+BarFillCorner.CornerRadius = UDim.new(1, 0)
+BarFillCorner.Parent = BarFill
+
+local BarGrad = Instance.new("UIGradient")
+BarGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 20, 40)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 0, 20))
+})
+BarGrad.Parent = BarFill
+
+-- 8. स्टेटस टेक्स्ट
+local StatusText = Instance.new("TextLabel")
+StatusText.Parent = Card
+StatusText.AnchorPoint = Vector2.new(0.5, 0)
+StatusText.Position = UDim2.new(0.5, 0, 0, 182)
+StatusText.Size = UDim2.new(0.9, 0, 0, 20)
+StatusText.BackgroundTransparency = 1
+StatusText.Text = "Initializing Interface..."
+StatusText.Font = Enum.Font.GothamMedium
+StatusText.TextSize = 12
+StatusText.TextColor3 = Color3.fromRGB(205, 205, 215)
+StatusText.ZIndex = 6
+
+-- 9. कार्ड और अवतार एनिमेशन
+task.spawn(function()
+    while IntroGui and IntroGui.Parent do
+        BorderGrad.Rotation = (BorderGrad.Rotation + 3) % 360
+        AvatarRingGrad.Rotation = (AvatarRingGrad.Rotation - 6) % 360
+        task.wait(0.02)
+    end
+end)
+
+TweenService:Create(Overlay, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+    BackgroundTransparency = 0.25
+}):Play()
+
+local openTween = TweenService:Create(Card, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+    Size = UDim2.fromOffset(430, 225)
+})
+openTween:Play()
+openTween.Completed:Wait()
+
+task.spawn(function()
+    while IntroGui and IntroGui.Parent do
+        local p1 = TweenService:Create(AvatarFrame, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+            Size = UDim2.fromOffset(75, 75)
+        })
+        p1:Play()
+        p1.Completed:Wait()
+        local p2 = TweenService:Create(AvatarFrame, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+            Size = UDim2.fromOffset(70, 70)
+        })
+        p2:Play()
+        p2.Completed:Wait()
+    end
+end)
+
+local steps = {
+    {pct = 0.35, text = "Loading UI Components...", time = 0.55},
+    {pct = 0.75, text = "Applying Alpha Empire Theme...", time = 0.65},
+    {pct = 1.00, text = "Welcome, " .. LocalPlayer.Name .. "!", time = 0.55}
+}
+
+for _, step in ipairs(steps) do
+    StatusText.Text = step.text
+    local barTween = TweenService:Create(BarFill, TweenInfo.new(step.time, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+        Size = UDim2.new(step.pct, 0, 1, 0)
+    })
+    barTween:Play()
+    barTween.Completed:Wait()
+    task.wait(0.15)
+end
+
+task.wait(0.35)
+
+TweenService:Create(Overlay, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+    BackgroundTransparency = 1
+}):Play()
+
+local closeTween = TweenService:Create(Card, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+    Size = UDim2.fromOffset(0, 0)
+})
+closeTween:Play()
+closeTween.Completed:Wait()
+IntroGui:Destroy()
+--// =========================================================
+--// 🇱🇻 REHAN HUB V2 (ALPHA EMPIRE EDITION) - FULL COMBINED & FIXED
+--// =========================================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local TextChatService = game:GetService("TextChatService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+local CoreGui = game:GetService("CoreGui")
+
+local player = Players.LocalPlayer
+
+pcall(function()
+    if CoreGui:FindFirstChild("REHANPAPA") then CoreGui.REHANPAPA:Destroy() end
+    if CoreGui:FindFirstChild("REHANHUB") then CoreGui.REHANHUB:Destroy() end
+    if CoreGui:FindFirstChild("REHAN_HUBEK") then CoreGui.REHAN_HUBEK:Destroy() end
+    if SoundService:FindFirstChild("EndlessKnightBGMusic") then SoundService.EndlessKnightBGMusic:Destroy() end
+end)
+
+local THEME = {
+    BG_DARK = Color3.fromRGB(8, 8, 12),
+    PANEL_BG = Color3.fromRGB(14, 14, 20),
+    ACCENT_RED = Color3.fromRGB(255, 30, 60),
+    ACCENT_GOLD = Color3.fromRGB(245, 185, 45),
+    TEXT_WHITE = Color3.fromRGB(245, 245, 250),
+    TEXT_MUTED = Color3.fromRGB(140, 140, 155),
+    STROKE_RED = Color3.fromRGB(70, 15, 25)
+}
+
+local function Create(class, props)
+    local obj = Instance.new(class)
+    for k, v in pairs(props or {}) do obj[k] = v end
+    return obj
+end
+
+local function AddCorner(parent, radius)
+    local c = Instance.new("UICorner", parent)
+    c.CornerRadius = UDim.new(0, radius)
+    return c
+end
+
+local function AddStroke(parent, color, thick, trans)
+    local s = Instance.new("UIStroke", parent)
+    s.Color = color
+    s.Thickness = thick or 1
+    s.Transparency = trans or 0
+    return s
+end
+
+local ScreenGui = Create("ScreenGui", {
+    Name = "REHAN_HUBEK",
+    Parent = CoreGui,
+    ResetOnSpawn = false,
+    IgnoreGuiInset = true,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+})
+
+_G.MaxHubConfig = {
+    CurrentTroll = nil, Spin = false, InfJump = false,
+    AntiVoid = false, AntiSit = false, AntiFling = false,
+    Spd = false, ScreenGui = ScreenGui
+}
+
+local Config = _G.RhnHubConfig
+
+_G.getChar = function() return player.Character or player.CharacterAdded:Wait() end
+_G.getRoot = function() return _G.getChar():FindFirstChild("HumanoidRootPart") end
+_G.getHum = function() return _G.getChar():FindFirstChildOfClass("Humanoid") end
+
+_G.playSound = function(soundId, vol)
+    task.spawn(function()
+        local s = Instance.new("Sound")
+        s.SoundId = soundId:find("rbxassetid://") and soundId or ("rbxassetid://" .. soundId)
+        s.Volume = vol or 5
+        s.Parent = CoreGui
+        s:Play()
+        Debris:AddItem(s, 5)
+    end)
+end
+
+_G.playSound("1842506172", 8)
+
+function _G.sendChatIntro()
+    local intro1 = [[ SCRIPT BY REHAN 🇹🇹>@@@@@@@@@@___@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@___@@@@@@@@@@@@@@___@@@@@@@ LOADED...]]
+    local intro2 = [[🇹🇹 REHAN PAPA  IS HERE...🇹🇹/ALWAYS ALPHA EMPIRE ON TOP🇹🇹/RULE THA GAME LIKE SARKAR🇹🇹/TARGET BE LIKE :🇹🇹 LEAVE BUTTUN KAHA HAI/🇹🇹HA-HA-HA-HA-HA-HA🇹🇹]]
+    local intro3 = [[REHAN x ⛩️ ALPHA EMPIRE ⛩️ LOADED......]]
+    
+    task.spawn(function()
+        local textChannel = TextChatService and TextChatService:FindFirstChild("TextChannels") and TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+        local legacyChat = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents") and ReplicatedStorage.DefaultChatSystemChatEvents:FindFirstChild("SayMessageRequest")
+
+        if textChannel then
+            textChannel:SendAsync(intro1) task.wait(0.6)
+            textChannel:SendAsync(intro2) task.wait(0.6)
+            textChannel:SendAsync(intro3)
+        elseif legacyChat then
+            legacyChat:FireServer(intro1, "All") task.wait(0.6)
+            legacyChat:FireServer(intro2, "All") task.wait(0.6)
+            legacyChat:FireServer(intro3, "All")
+        end
+    end)
+end
+
+_G.makeDraggable = function(frame)
+    local dragging, dragStart, startPos
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    frame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            if dragging then
+                local delta = input.Position - dragStart
+                frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+            end
+        end
+    end)
+end
+
+-- MAIN FRAME
+local BGMUSIC = Create("Sound", {
+    Name = "RehanBGMusic",
+    Parent = SoundService,
+    SoundId = "rbxassetid://78253720329376",
+    Volume = 0.5,
+    Looped = true
+})
+
+local NormalSize = UDim2.fromOffset(290, 190)
+local ExpandedSize = UDim2.fromOffset(400, 280)
+local IsMaximized = false
+local IsMuted = false
+
+local Main = Create("Frame", {
+    Name = "MainFrame",
+    Parent = ScreenGui,
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = NormalSize,
+    BackgroundColor3 = THEME.BG_DARK,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+    Visible = true,
+    ZIndex = 2
+})
+
+AddCorner(Main, 10)
+AddStroke(Main, THEME.ACCENT_RED, 1.2, 0.2)
+_G.MaxHubMainFrame = Main
+_G.makeDraggable(Main)
+
+Create("ImageLabel", {
+    Parent = Main,
+    Size = UDim2.fromScale(1, 1),
+    Image = "rbxassetid://128583595249701",
+    ScaleType = Enum.ScaleType.Crop,
+    ImageTransparency = 0.35,
+    BorderSizePixel = 0,
+    ZIndex = 1
+})
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Player ka Avatar Thumbnail fetch karna
+local thumbType = Enum.ThumbnailType.HeadShot
+local thumbSize = Enum.ThumbnailSize.Size150x150
+local avatarUrl, isReady = Players:GetUserThumbnailAsync(LocalPlayer.UserId, thumbType, thumbSize)
+
+-- Bada Size set karne ke liye variables (Aap 85 ko 90 ya 100 bhi kar sakte hain)
+local NormalSize = UDim2.fromOffset(85, 85)
+local ClickSize = UDim2.fromOffset(72, 72)
+
+-- Toggle Button Create karna
+local ToggleBtn = Create("ImageButton", {
+    Name = "AlphaToggleBtn",
+    Parent = ScreenGui,
+    AnchorPoint = Vector2.new(0, 0.5),
+    Position = UDim2.new(0, 12, 0.5, 0),
+    Size = NormalSize, -- Yahan bada size (85x85) lag gaya hai
+    BackgroundColor3 = Color3.fromRGB(28, 28, 30), -- Dark Blackish Grey background
+    BackgroundTransparency = 0.1,
+    BorderSizePixel = 0,
+    Image = isReady and avatarUrl or "rbxassetid://4548250991",
+    ScaleType = Enum.ScaleType.Fit,
+    Visible = false,
+    ZIndex = 100
+})
+
+-- 1. Button ko Circle banane ke liye
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(1, 0)
+UICorner.Parent = ToggleBtn
+
+-- 2. White Border (Stroke) lagane ke liye
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Color = Color3.fromRGB(255, 255, 255)
+UIStroke.Thickness = 3 -- Bada button hai isliye border bhi thoda mota kiya hai
+UIStroke.Transparency = 0.2
+UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+UIStroke.Parent = ToggleBtn
+
+-- 3. White Colour ki Glowing/Pulse Animation
+local pulseTweenInfo = TweenInfo.new(
+    1.2,
+    Enum.EasingStyle.Sine,
+    Enum.EasingDirection.InOut,
+    -1,
+    true
+)
+
+local strokeAnim = TweenService:Create(UIStroke, pulseTweenInfo, {
+    Thickness = 5,
+    Transparency = 0.8
+})
+strokeAnim:Play()
+
+-- 4. Click karne par Bounce animation (Naye bade size ke hisaab se)
+ToggleBtn.MouseButton1Click:Connect(function()
+    local clickDown = TweenService:Create(ToggleBtn, TweenInfo.new(0.1), {Size = ClickSize})
+    local clickUp = TweenService:Create(ToggleBtn, TweenInfo.new(0.15, Enum.EasingStyle.Back), {Size = NormalSize})
+    
+    clickDown:Play()
+    clickDown.Completed:Wait()
+    clickUp:Play()
+end)
+
+_G.MaxHubToggleBtn = ToggleBtn
+_G.makeDraggable(ToggleBtn)
+
+ToggleBtn.Visible = true
+Main.Visible = true
+if _G.sendChatIntro then _G.sendChatIntro() end
+if not BGMUSIC.IsPlaying then BGMUSIC:Play() end
+
+
+-- Header
+local Header = Create("Frame", {
+    Parent = Main,
+    Position = UDim2.fromOffset(6, 4),
+    Size = UDim2.new(1, -12, 0, 26),
+    BackgroundTransparency = 1,
+    ZIndex = 10
+})
+
+local LogoBox = Create("Frame", {
+    Parent = Header,
+    Position = UDim2.fromOffset(0, 1),
+    Size = UDim2.fromOffset(22, 22),
+    BackgroundColor3 = THEME.PANEL_BG,
+    BackgroundTransparency = 0.2,
+    BorderSizePixel = 0,
+    ZIndex = 11
+})
+AddCorner(LogoBox, 4)
+AddStroke(LogoBox, THEME.ACCENT_GOLD, 1, 0.3)
+
+Create("ImageLabel", {
+    Parent = LogoBox,
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    Image = "rbxassetid://128583595249701",
+    ScaleType = Enum.ScaleType.Fit,
+    ZIndex = 12
+})
+
+Create("TextLabel", {
+    Parent = Header,
+    Position = UDim2.fromOffset(28, 1),
+    Size = UDim2.fromOffset(80, 10),
+    BackgroundTransparency = 1,
+    Text = "REHAN HUB V2",
+    TextColor3 = THEME.TEXT_WHITE,
+    TextSize = 12,
+    Font = Enum.Font.GothamBlack,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 11
+})
+
+Create("TextLabel", {
+    Parent = Header,
+    Position = UDim2.fromOffset(28, 11),
+    Size = UDim2.fromOffset(80, 10),
+    BackgroundTransparency = 1,
+    Text = "ALPHA EMPIRE ⛩️ V2.0",
+    TextColor3 = THEME.ACCENT_GOLD,
+    TextSize = 9,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 11
+})
+
+local CloseBtn = Create("TextButton", {
+    Parent = Header,
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, 0, 0, 2),
+    Size = UDim2.fromOffset(15, 15),
+    BackgroundColor3 = Color3.fromRGB(45, 10, 18),
+    Text = "×",
+    TextColor3 = THEME.ACCENT_RED,
+    TextSize = 13,
+    Font = Enum.Font.GothamBold,
+    ZIndex = 15
+})
+AddCorner(CloseBtn, 3)
+
+local MaximizeBtn = Create("TextButton", {
+    Parent = Header,
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, -18, 0, 2),
+    Size = UDim2.fromOffset(45, 15),
+    BackgroundColor3 = Color3.fromRGB(25, 25, 35),
+    Text = "ZOOM 🧿",
+    TextColor3 = THEME.TEXT_WHITE,
+    TextSize = 9,
+    Font = Enum.Font.GothamBold,
+    ZIndex = 15
+})
+AddCorner(MaximizeBtn, 3)
+
+local MuteBtn = Create("TextButton", {
+    Parent = Header,
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, -66, 0, 2),
+    Size = UDim2.fromOffset(38, 15),
+    BackgroundColor3 = Color3.fromRGB(20, 20, 30),
+    Text = "🔊 MUTE",
+    TextColor3 = THEME.ACCENT_GOLD,
+    TextSize = 9,
+    Font = Enum.Font.GothamBold,
+    ZIndex = 15
+})
+AddCorner(MuteBtn, 3)
+
+local Body = Create("Frame", {
+    Parent = Main,
+    Position = UDim2.fromOffset(6, 32),
+    Size = UDim2.new(1, -12, 1, -48),
+    BackgroundTransparency = 1,
+    ZIndex = 8
+})
+
+local Sidebar = Create("ScrollingFrame", {
+    Parent = Body,
+    Size = UDim2.new(0, 72, 1, 0),
+    BackgroundColor3 = THEME.PANEL_BG,
+    BackgroundTransparency = 0.25,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 1.5,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ZIndex = 9
+})
+AddCorner(Sidebar, 6)
+AddStroke(Sidebar, THEME.STROKE_RED, 1, 0.4)
+
+local SideList = Instance.new("UIListLayout", Sidebar)
+SideList.Padding = UDim.new(0, 3)
+SideList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local Content = Create("Frame", {
+    Parent = Body,
+    Position = UDim2.fromOffset(76, 0),
+    Size = UDim2.new(1, -76, 1, 0),
+    BackgroundColor3 = THEME.PANEL_BG,
+    BackgroundTransparency = 0.3,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+    ZIndex = 9
+})
+AddCorner(Content, 6)
+AddStroke(Content, THEME.STROKE_RED, 1, 0.4)
+
+local StatsHUD = Create("Frame", {
+    Parent = Main,
+    Position = UDim2.new(0, 6, 1, -14),
+    Size = UDim2.new(1, -12, 0, 11),
+    BackgroundColor3 = THEME.PANEL_BG,
+    BackgroundTransparency = 0.2,
+    BorderSizePixel = 0,
+    ZIndex = 12
+})
+AddCorner(StatsHUD, 3)
+
+local FpsLabel = Create("TextLabel", {
+    Parent = StatsHUD,
+    Position = UDim2.fromOffset(4, 0),
+    Size = UDim2.fromOffset(50, 11),
+    BackgroundTransparency = 1,
+    Text = "💀 FPS: --",
+    TextColor3 = THEME.ACCENT_GOLD,
+    TextSize = 9,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 13
+})
+
+local PlayersLabel = Create("TextLabel", {
+    Parent = StatsHUD,
+    Position = UDim2.fromOffset(60, 0),
+    Size = UDim2.fromOffset(60, 11),
+    BackgroundTransparency = 1,
+    Text = "👤 PLRS: 0",
+    TextColor3 = THEME.TEXT_WHITE,
+    TextSize = 9,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 13
+})
+
+local TimeLabel = Create("TextLabel", {
+    Parent = StatsHUD,
+    Position = UDim2.fromOffset(130, 0),
+    Size = UDim2.fromOffset(100, 11),
+    BackgroundTransparency = 1,
+    Text = "⏱ 00:00:00 AM",
+    TextColor3 = THEME.TEXT_MUTED,
+    TextSize = 10,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 13
+})
+
+local FrameCount = 0
+local LastCheck = tick()
+RunService.RenderStepped:Connect(function()
+    FrameCount = FrameCount + 1
+    local now = tick()
+    if now - LastCheck >= 0.5 then
+        FpsLabel.Text = "💀 FPS: " .. tostring(math.floor(FrameCount / (now - LastCheck)))
+        FrameCount = 0
+        LastCheck = now
+        PlayersLabel.Text = "👤 PLRS: " .. tostring(#Players:GetPlayers())
+        TimeLabel.Text = "⏱ " .. os.date("%I:%M:%S %p")
+    end
+end)
+
+local NormalSize = UDim2.fromOffset(380, 230)
+local ExpandedSize = UDim2.fromOffset(520, 310)
+MuteBtn.MouseButton1Click:Connect(function()
+    IsMuted = not IsMuted
+    BGMUSIC.Volume = IsMuted and 0 or 0.5
+    MuteBtn.Text = IsMuted and "🔇 UNMUTE" or "🔊 MUTE"
+    MuteBtn.TextColor3 = IsMuted and THEME.ACCENT_RED or THEME.ACCENT_GOLD
+end)
+
+MaximizeBtn.MouseButton1Click:Connect(function()
+    IsMaximized = not IsMaximized
+    TweenService:Create(Main, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+        Size = IsMaximized and ExpandedSize or NormalSize
+    }):Play()
+end)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+    if Main.Visible and not BGMUSIC.IsPlaying then BGMUSIC:Play() end
+end)
+
+CloseBtn.MouseButton1Click:Connect(function() Main.Visible = false end)
+
+-- PAGES
+local function createPage()
+    local p = Create("ScrollingFrame", {
+        Parent = Content,
+        Size = UDim2.fromScale(1, 1),
+        CanvasSize = UDim2.new(0, 0, 0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 1.5,
+        Visible = false,
+        ZIndex = 10
+    })
+    local layout = Instance.new("UIListLayout", p)
+    layout.Padding = UDim.new(0, 3)
+    layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    return p
+end
+
+local P1, P3, P8, P11, P9 = createPage(), createPage(), createPage(), createPage(), createPage()
+local P10, P2, P4, P5, P6, P7 = createPage(), createPage(), createPage(), createPage(), createPage(), createPage()
+
+local function tab(icon, text, page)
+    local b = Create("TextButton", {
+        Parent = Sidebar,
+        Size = UDim2.new(1, -4, 0, 20),
+        BackgroundTransparency = 0.8,
+        BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+        Text = icon .. " " .. text,
+        TextColor3 = THEME.ACCENT_GOLD,
+        Font = Enum.Font.GothamBold,
+        TextSize = 10,
+        ZIndex = 10
+    })
+    AddCorner(b, 3)
+    b.MouseButton1Click:Connect(function()
+        for _, v in pairs(Content:GetChildren()) do
+            if v:IsA("ScrollingFrame") then v.Visible = false end
+        end
+        page.Visible = true
+    end)
+end
+
+tab("👻", "TROLL", P1)
+tab("🌪️", "FAKEOUT", P3)
+tab("💥", "BANGS", P8)
+tab("➰", "PHONK", P11)
+tab("💀", "EXTRA", P9)
+tab("🇹🇹", "OWNERS", P2)
+tab("🎶", "MUSIC", P4)
+tab("🕸️", "SPAM", P5)
+tab("🛡️", "SHIELD", P6)
+tab("⛩️", "OTHER", P7)
+P1.Visible = true
+
+local function loadScript(url)
+    task.spawn(function() pcall(function() loadstring(game:HttpGet(url))() end) end)
+end
+
+local function btn(txt, parent, func, customColor)
+    local b = Create("TextButton", {
+        Parent = parent,
+        Size = UDim2.new(1, -6, 0, 18),
+        BackgroundColor3 = customColor or THEME.PANEL_BG,
+        BackgroundTransparency = 0.2,
+        Text = txt:upper(),
+        TextColor3 = THEME.TEXT_WHITE,
+        Font = Enum.Font.GothamBold,
+        TextSize = 10,
+        ZIndex = 11
+    })
+    AddCorner(b, 3)
+    AddStroke(b, customColor or THEME.STROKE_RED, 1, 0.4)
+
+    b.MouseEnter:Connect(function() b.BackgroundColor3 = customColor or THEME.ACCENT_RED end)
+    b.MouseLeave:Connect(function() b.BackgroundColor3 = customColor or THEME.PANEL_BG end)
+    b.MouseButton1Click:Connect(function() func(b) end)
+    return b
+end
+
+-- TROLL TAB
+local targetBox = Create("TextBox", {
+    Parent = P1,
+    Size = UDim2.new(1, -6, 0, 20),
+    PlaceholderText = "⚡ TARGET NAME...",
+    BackgroundColor3 = THEME.BG_DARK,
+    TextColor3 = THEME.TEXT_WHITE,
+    Font = Enum.Font.GothamBold,
+    TextSize = 10,
+    ZIndex = 11
+})
+AddCorner(targetBox, 3)
+AddStroke(targetBox, THEME.ACCENT_GOLD, 1, 0.5)
+
+local function getT()
+    local n = targetBox.Text:lower()
+    if n == "" then return nil end
+    for _, v in pairs(Players:GetPlayers()) do 
+        if v ~= player and (v.Name:lower():find(n) or v.DisplayName:lower():find(n)) then return v end 
+    end
+end
+
+local function startTroll(mode)
+    Config.CurrentTroll = mode
+    task.spawn(function()
+        while Config.CurrentTroll == mode do
+            local t = getT()
+            local root = _G.getRoot()
+            local hum = _G.getHum()
+
+            if t and t.Character and root and hum then
+                local tRoot = t.Character:FindFirstChild("HumanoidRootPart")
+                local tHead = t.Character:FindFirstChild("Head")
+
+                if mode == "facebang" and tHead then
+                    root.CFrame = tHead.CFrame * CFrame.new(0, 0, -0.8) * CFrame.Angles(0, math.pi, 0) + tHead.CFrame.LookVector * math.sin(tick() * 25) * 0.6
+                elseif mode == "bang" and tRoot then
+                    root.CFrame = tRoot.CFrame * CFrame.new(0, 0, 1.2 + math.sin(tick() * 25) * 0.8)
+                elseif mode == "headsit" and tHead then
+                    hum.Sit = true
+                    root.CFrame = tHead.CFrame * CFrame.new(0, 1, 0)
+                elseif mode == "frontsit" and tHead then
+                    hum.Sit = true
+                    root.CFrame = tHead.CFrame * CFrame.new(0, 0.5, -1) * CFrame.Angles(0, math.pi, 0)
+                elseif mode == "annoy" and tRoot then
+                    root.CFrame = tRoot.CFrame * CFrame.new(math.random(-4, 4), math.random(-2, 4), math.random(-4, 4))
+                end
+            end
+            RunService.Heartbeat:Wait()
+        end
+    end)
+end
+
+btn("GO TO 👤", P1, function() local t = getT() local root = _G.getRoot() if t and t.Character and t.Character:FindFirstChild("HumanoidRootPart") and root then root.CFrame = t.Character.HumanoidRootPart.CFrame end end)
+btn("FACE BANG 👄", P1, function() startTroll("facebang") end)
+btn("SPECTATE 👁️", P1, function() local t = getT() if t and t.Character and t.Character:FindFirstChildOfClass("Humanoid") then workspace.CurrentCamera.CameraSubject = t.Character:FindFirstChildOfClass("Humanoid") end end)
+btn("BANG ⚠️", P1, function() startTroll("bang") end)
+btn("HEADSIT 👽", P1, function() startTroll("headsit") end)
+btn("FRONT SIT 💢", P1, function() startTroll("frontsit") end)
+btn("ANNOY 🍁", P1, function() startTroll("annoy") end)
+btn("STOP TROLL 💢", P1, function() Config.CurrentTroll = nil local hum = _G.getHum() if hum then hum.Sit = false workspace.CurrentCamera.CameraSubject = hum end end, Color3.fromRGB(120, 20, 30))
+
+-- FAKEOUT
+btn("💦 AUTO FACKOUT", P3, function() loadScript("https://pastebin.com/raw/67KEqzjv") 
+end)
+btn("🤖 TELEPORT/FACKOUT", P3, function() loadScript("https://pastebin.com/raw/216FSAFS") 
+end)
+btn("💀ANTI—-FACKOUT", P3, function() loadScript("https://pastebin.com/raw/qJD3SEHw") 
+end)
+btn("🇰🇷 VOID TELEPORTAL", P3, function() loadScript("https://pastefy.app/QXpjKfUt/raw") 
+end)
+
+-- BANGS
+btn("🔙 BACK BANG V1", P8, function() loadScript("https://pastefy.app/wdF0Iubo/raw") 
+end)
+btn("👻 FACE BANG V2", P8, function() loadScript("https://pastebin.com/raw/y5S28PKH") 
+end)
+btn("🏳️ REHAN BANG V1 ", P8, function() loadScript("https://pastebin.com/raw/ULdU8Mfu") 
+end)
+btn("💀 MAX SPECIAL BANG PANEL", P8, function() loadScript("https://pastebin.com/raw/vz2KXR3s") 
+end)
+btn("🌪️ MAX FLING/MULTI BANGS", P8, function() loadScript("https://pastebin.com/raw/dGgHDVkx") 
+end)
+btn("🌐 UNSTOPPABLE BANGER ",P8, function() loadScript("https://pastebin.com/raw/gxmNpccv") 
+end)
+btn("⚽️ REHAN UNIVERSAL BANG",P8, function() loadScript("https://pastebin.com/raw/Qyy3Dcmm") 
+end)
+btn("🇨🇾 REHAN MULTI TARGET BANG",P8, function() loadScript("https://pastebin.com/raw/USFqSiw0") 
+end)
+
+-- PHONK
+local currentPlaying = nil
+local function phonkBtn(name, id)
+    local b = Create("TextButton", {
+        Parent = P11,
+        Size = UDim2.new(1, -6, 0, 18),
+        BackgroundColor3 = THEME.PANEL_BG,
+        Text = "🎵 PHONK TRACK " .. name,
+        TextColor3 = THEME.TEXT_WHITE,
+        Font = Enum.Font.GothamBold,
+        TextSize = 10,
+        ZIndex = 11
+    })
+    AddCorner(b, 3)
+    AddStroke(b, THEME.ACCENT_GOLD, 1, 0.5)
+
+    b.MouseButton1Click:Connect(function()
+        for _, v in pairs(workspace:GetChildren()) do if v:IsA("Sound") and v.Name == "PhonkSound" then v:Destroy() end end
+        local s = Instance.new("Sound", workspace)
+        s.Name = "PhonkSound"
+        s.SoundId = "rbxassetid://" .. id
+        s.Volume = 3
+        s:Play()
+        currentPlaying = id
+        s.Ended:Connect(function() if currentPlaying == id then currentPlaying = nil s:Destroy() end end)
+    end)
+end
+
+phonkBtn("1", "139435437308948")
+phonkBtn("2", "137787889626447")
+phonkBtn("3", "138864288968383")
+phonkBtn("4", "130973511966646")
+phonkBtn("5", "135674024616225")
+phonkBtn("6", "137152491110539")
+phonkBtn("7", "139606677237480")
+phonkBtn("8", "139825057894568")
+
+btn("🛑 STOP PHONK SOUND", P11, function()
+    for _, v in pairs(workspace:GetChildren()) do if v:IsA("Sound") and v.Name == "PhonkSound" then v:Destroy() end end
+    currentPlaying = nil
+end, Color3.fromRGB(150, 25, 35))
+
+-- EXTRA
+btn("REHAN EMOTE 🇹🇹 ", P9, function() loadScript("https://pastebin.com/raw/QfJji5S8") 
+end)
+btn("7yd7 EMOTES 💀", P9, function() loadScript("https://scriptblox.com/raw/Universal-Script-7yd7-Emote-Animation-Script-UGC-140678") 
+end)
+btn("AURA GLOW BY MAX 🎨", P9, function() loadScript("https://pastebin.com/raw/u1ihY5R9") 
+end)
+btn(" REHAN OUTFIT 🇹🇹", P9, function() loadScript("https://pastebin.com/raw/TGJ7FFqZ") 
+end)
+btn(" OUTFIT REVEALER 👔 ", P9, function() loadScript("https://pastebin.com/raw/ZKfqCR1P") 
+end)
+btn(" SKY DESTROY 💥", P9, function() loadScript("https://rawscripts.net/raw/Universal-Script-sky-destroyer-V2-AXEZZ-110640") 
+end)
+btn(" INFINITE YIELD ⚠️", P9, function() loadScript("https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source") 
+end)
+btn(" FLY PANEL 🕊️", P9, function() loadScript("https://pastebin.com/raw/Fwq2iUFC") 
+end)
+
+-- CREDITS (3 OWNERS HD AVATARS + CUSTOM INFO)
+local credFrame = Create("Frame", {
+    Parent = P2,
+    Size = UDim2.new(1, -6, 0, 245),
+    BackgroundColor3 = THEME.BG_DARK,
+    BackgroundTransparency = 0.2,
+    ZIndex = 11
+})
+AddCorner(credFrame, 8)
+AddStroke(credFrame, THEME.ACCENT_GOLD, 1.2, 0.3)
+
+-- 1. तीनों ओनर्स की लिस्ट
+local teamList = {
+    {username = "Rehan_mirzaa", title = "REHAN_SARkAR", role = "OWNER"},
+    {username = "mr_king7809",  title = "AE_MAX",       role = "OWNER"},
+    {username = "AAYAN_ZZZZ",   title = "AAYAN_ZZZZ",   role = "OWNER"}
+}
+
+local AvatarsHolder = Instance.new("Frame")
+AvatarsHolder.Parent = credFrame
+AvatarsHolder.AnchorPoint = Vector2.new(0.5, 0)
+AvatarsHolder.Position = UDim2.new(0.5, 0, 0, 8)
+AvatarsHolder.Size = UDim2.new(0.96, 0, 0, 92)
+AvatarsHolder.BackgroundTransparency = 1
+AvatarsHolder.ZIndex = 12
+
+local ListLayout = Instance.new("UIListLayout")
+ListLayout.Parent = AvatarsHolder
+ListLayout.FillDirection = Enum.FillDirection.Horizontal
+ListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+ListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+ListLayout.Padding = UDim.new(0, 12)
+
+for _, member in ipairs(teamList) do
+    local Card = Instance.new("Frame")
+    Card.Parent = AvatarsHolder
+    Card.Size = UDim2.fromOffset(82, 92)
+    Card.BackgroundTransparency = 1
+    Card.ZIndex = 12
+
+    local RingFrame = Instance.new("Frame")
+    RingFrame.Parent = Card
+    RingFrame.AnchorPoint = Vector2.new(0.5, 0)
+    RingFrame.Position = UDim2.new(0.5, 0, 0, 2)
+    RingFrame.Size = UDim2.fromOffset(56, 56)
+    RingFrame.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+    RingFrame.BorderSizePixel = 0
+    RingFrame.ZIndex = 12
+
+    local RingCorner = Instance.new("UICorner")
+    RingCorner.CornerRadius = UDim.new(1, 0)
+    RingCorner.Parent = RingFrame
+
+    local Stroke = Instance.new("UIStroke")
+    Stroke.Thickness = 2
+    Stroke.Color = Color3.fromRGB(255, 255, 255)
+    Stroke.Parent = RingFrame
+
+    local RingGrad = Instance.new("UIGradient")
+    RingGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 25, 45)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 200, 60)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 0, 20))
+    })
+    RingGrad.Parent = Stroke
+
+    task.spawn(function()
+        while RingFrame and RingFrame.Parent do
+            RingGrad.Rotation = (RingGrad.Rotation + 4) % 360
+            task.wait(0.02)
+        end
+    end)
+
+    local AvatarImg = Instance.new("ImageLabel")
+    AvatarImg.Parent = RingFrame
+    AvatarImg.Size = UDim2.fromScale(1, 1)
+    AvatarImg.BackgroundTransparency = 1
+    AvatarImg.ScaleType = Enum.ScaleType.Crop
+    AvatarImg.ZIndex = 13
+
+    local ImgCorner = Instance.new("UICorner")
+    ImgCorner.CornerRadius = UDim.new(1, 0)
+    ImgCorner.Parent = AvatarImg
+
+    task.spawn(function()
+        local ok, userId = pcall(function()
+            return Players:GetUserIdFromNameAsync(member.username)
+        end)
+        if ok and userId then
+            local ok2, thumb = pcall(function()
+                return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
+            end)
+            if ok2 and thumb then
+                AvatarImg.Image = thumb
+            end
+        end
+    end)
+
+    local NameLbl = Instance.new("TextLabel")
+    NameLbl.Parent = Card
+    NameLbl.AnchorPoint = Vector2.new(0.5, 0)
+    NameLbl.Position = UDim2.new(0.5, 0, 0, 61)
+    NameLbl.Size = UDim2.new(1, 4, 0, 14)
+    NameLbl.BackgroundTransparency = 1
+    NameLbl.Text = member.title
+    NameLbl.Font = Enum.Font.GothamBold
+    NameLbl.TextSize = 9.5
+    NameLbl.TextColor3 = Color3.fromRGB(255, 65, 80)
+    NameLbl.ZIndex = 12
+
+    local RoleLbl = Instance.new("TextLabel")
+    RoleLbl.Parent = Card
+    RoleLbl.AnchorPoint = Vector2.new(0.5, 0)
+    RoleLbl.Position = UDim2.new(0.5, 0, 0, 75)
+    RoleLbl.Size = UDim2.new(1, 0, 0, 12)
+    RoleLbl.BackgroundTransparency = 1
+    RoleLbl.Text = member.role
+    RoleLbl.Font = Enum.Font.GothamBold
+    RoleLbl.TextSize = 8.5
+    RoleLbl.TextColor3 = Color3.fromRGB(255, 215, 70)
+    RoleLbl.ZIndex = 12
+end
+
+-- 2. नीचे कस्टम क्रेडिट्स बॉक्स (REHAN SARKAR और AE MEX दोनों की डिटेल्स)
+local InfoBox = Instance.new("Frame")
+InfoBox.Parent = credFrame
+InfoBox.AnchorPoint = Vector2.new(0.5, 0)
+InfoBox.Position = UDim2.new(0.5, 0, 0, 106)
+InfoBox.Size = UDim2.new(0.94, 0, 0, 130)
+InfoBox.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+InfoBox.BackgroundTransparency = 0.2
+InfoBox.BorderSizePixel = 0
+InfoBox.ZIndex = 12
+
+local BoxCorner = Instance.new("UICorner")
+BoxCorner.CornerRadius = UDim.new(0, 8)
+BoxCorner.Parent = InfoBox
+
+local BoxStroke = Instance.new("UIStroke")
+BoxStroke.Thickness = 1.2
+BoxStroke.Color = Color3.fromRGB(255, 35, 55)
+BoxStroke.Parent = InfoBox
+
+-- OWNER REHAN SARKAR
+local Owner1 = Instance.new("TextLabel")
+Owner1.Parent = InfoBox
+Owner1.Position = UDim2.new(0, 0, 0, 5)
+Owner1.Size = UDim2.new(1, 0, 0, 18)
+Owner1.BackgroundTransparency = 1
+Owner1.Text = "🇹🇹 OWNER : REHAN SARKAR"
+Owner1.Font = Enum.Font.GothamBlack
+Owner1.TextSize = 11.5
+Owner1.TextColor3 = Color3.fromRGB(255, 215, 70)
+Owner1.ZIndex = 13
+
+local RehanDetails = Instance.new("TextLabel")
+RehanDetails.Parent = InfoBox
+RehanDetails.Position = UDim2.new(0, 0, 0, 24)
+RehanDetails.Size = UDim2.new(1, 0, 0, 30)
+RehanDetails.BackgroundTransparency = 1
+RehanDetails.Text = "ROBLOX : Rehan_mirzaa\nINSTA : _rehan_sarkar76"
+RehanDetails.Font = Enum.Font.GothamBold
+RehanDetails.TextSize = 10
+RehanDetails.TextColor3 = Color3.fromRGB(235, 235, 245)
+RehanDetails.ZIndex = 13
+
+-- लाल डिवाइडर लाइन
+local Divider = Instance.new("Frame")
+Divider.Parent = InfoBox
+Divider.AnchorPoint = Vector2.new(0.5, 0)
+Divider.Position = UDim2.new(0.5, 0, 0, 61)
+Divider.Size = UDim2.new(0.85, 0, 0, 1)
+Divider.BackgroundColor3 = Color3.fromRGB(255, 45, 65)
+Divider.BackgroundTransparency = 0.4
+Divider.BorderSizePixel = 0
+Divider.ZIndex = 13
+
+-- OWNER AE MAX
+local Owner2 = Instance.new("TextLabel")
+Owner2.Parent = InfoBox
+Owner2.Position = UDim2.new(0, 0, 0, 67)
+Owner2.Size = UDim2.new(1, 0, 0, 18)
+Owner2.BackgroundTransparency = 1
+Owner2.Text = "👑 OWNER : AE MAX"
+Owner2.Font = Enum.Font.GothamBlack
+Owner2.TextSize = 11.5
+Owner2.TextColor3 = Color3.fromRGB(255, 215, 70)
+Owner2.ZIndex = 13
+
+local MexDetails = Instance.new("TextLabel")
+MexDetails.Parent = InfoBox
+MexDetails.Position = UDim2.new(0, 0, 0, 86)
+MexDetails.Size = UDim2.new(1, 0, 0, 30)
+MexDetails.BackgroundTransparency = 1
+MexDetails.Text = "ROBLOX : mr_king7809\nINSTA : alpha.empire_22"
+MexDetails.Font = Enum.Font.GothamBold
+MexDetails.TextSize = 10
+MexDetails.TextColor3 = Color3.fromRGB(235, 235, 245)
+MexDetails.ZIndex = 13
+
+-- MUSIC
+btn("🎵 MUSIC PLAYER", P4, function() loadScript("https://pastebin.com/raw/Ub8em7fc") end)
+
+-- SPAM (fixed)
+btn("♠️ V2 SPECIAL CUSTOM SPAM [1]", P5, function() loadScript("https://pastebin.com/raw/LNsxgYRB") 
+end)
+btn("♣️ V2 SPECIAL CUSTOM SPAM [2]", P5, function() loadScript("https://pastefy.app/bakejwCA/raw") 
+end)
+btn("🇨🇾 OWNER CUSTOM SPAM V1", P5, function() loadScript("https://pastebin.com/raw/qUvfrm9M") 
+end)
+btn("🚀 OWNER CUSTOM SPAM V2", P5, function() loadScript("https://pastebin.com/raw/zHGgGdpD") 
+end)
+btn("🤖 [6] TARGET MINI REPLY", P5, function() loadScript("https://pastebin.com/raw/Ht1ePniS") 
+end)
+btn("🇪🇪 [4] TARGET OWN SPAM", P5, function() loadScript("https://pastebin.com/raw/txcGR7vt") 
+end)
+btn("🇹🇹 [3] TARGET SPAM", P5, function() loadScript("https://pastebin.com/raw/cegE8d1G") 
+end)
+btn("🇹🇹 [2] TARGET SPAM", P5, function() loadScript("https://pastefy.app/6ruIFngh/raw") 
+end)
+btn("🇹🇹 REHAN SARKAR SPAM ", P5, function() loadScript("https://pastebin.com/raw/TAkGqawJ") 
+end)
+btn("💻 [ AUTO REPLY ] 💻", P5, function() loadScript("https://pastebin.com/raw/GJHtXJDP") 
+end)
+btn("⚒️ LOCAL SPAM V1", P5, function() loadScript("https://pastebin.com/raw/zbutzAWN") 
+end)
+btn("🛠️ LOCAL SPAM V2", P5, function() loadScript("https://pastebin.com/raw/V7DdqidC") 
+end)
+
+-- SHIELD
+btn("👑 ANTI-VOID: OFF", P6, function(s) Config.AntiVoid = not Config.AntiVoid s.Text = "👑 ANTI-VOID: " .. (Config.AntiVoid and "ON" or "OFF") end)
+btn("🔥 ANTI-FLING: OFF", P6, function(s) Config.AntiFling = not Config.AntiFling s.Text = "🔥 ANTI-FLING: " .. (Config.AntiFling and "ON" or "OFF") end)
+
+-- सबसे पहले सुनिश्चित करें कि Config टेबल मौजूद है
+Config = Config or {}
+Config.AntiSit = false
+
+-- Anti-Sit का मुख्य लूप (यह बैकग्राउंड में चलता रहेगा और बटन के हिसाब से काम करेगा)
+game:GetService("RunService").Heartbeat:Connect(function()
+    local char = game.Players.LocalPlayer.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if hum then
+        if Config.AntiSit then
+            hum:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+            if hum.Sit then
+                hum.Sit = false
+                hum.Jump = true
+            end
+        else
+            hum:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+        end
+    end
+end)
+
+-- आपका UI बटन (टैप करते ही ON और OFF होगा)
+btn("🪑 ANTI-SIT: OFF", P6, function(s)
+    Config.AntiSit = not Config.AntiSit
+    s.Text = "🪑 ANTI-SIT: " .. (Config.AntiSit and "ON" or "OFF")
+end)
+btn("🛡️ ANTI AFK", P6, function() player.Idled:Connect(function() game:GetService("VirtualUser"):ClickButton2(Vector2.new()) end) end)
+btn("🛡️ ANTI BANG", P6, function() loadScript("https://pastebin.com/raw/d4r8JDXz") end)
+
+-- OTHER
+btn("🏃‍♂️ SPEED 300", P7, function() Config.Spd = not Config.Spd local hum = _G.getHum() if hum then hum.WalkSpeed = Config.Spd and 300 or 16 end end)
+btn("🔄 SPIN 300", P7, function() Config.Spin = not Config.Spin end)
+btn("👻 NO CLIP", P7, function() loadScript("https://pastebin.com/raw/5haBtdWX") end)
+btn("🚀 INF JUMP: OFF", P7, function(self) Config.InfJump = not Config.InfJump self.Text = "🚀 INF JUMP: " .. (Config.InfJump and "ON" or "OFF") end)
+btn("🛡️ LOOP", P7, function() loadScript("https://pastebin.com/raw/G2BciKKB") end)
+btn("🤟🏻 AIR WALK", P7, function() loadScript("https://pastebin.com/raw/SdgA5aZM") end)
+btn("🔄 REJOIN", P7, function() TeleportService:Teleport(game.PlaceId, player) end)
+btn("🌐 SERVER HOP", P7, function() pcall(function() local Http = game:GetService("HttpService"); local Api = "https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"; local _Next = Http:JSONDecode(game:HttpGet(Api)); TeleportService:TeleportToPlaceInstance(game.PlaceId, _Next.data[1].id) end) end)
+btn("💢 INVISIBLE", P7, function(b) local inv = not b:GetAttribute("Invis") b:SetAttribute("Invis", inv) if player.Character then for _, part in pairs(player.Character:GetDescendants()) do if part:IsA("BasePart") or part:IsA("Decal") then part.LocalTransparencyModifier = inv and 1 or 0 end end end end)
+
+-- ENGINE LOOPS
+RunService.Stepped:Connect(function()
+    if Config.Spin then local root = _G.getRoot() if root then root.CFrame *= CFrame.Angles(0, math.rad(30), 0) end end
+end)
+
+RunService.Heartbeat:Connect(function()
+    if Config.AntiVoid then
+        local root = _G.getRoot()
+        if root and root.Position.Y < -50 then
+            root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            root.CFrame = CFrame.new(root.Position.X, 45, root.Position.Z)
+        end
+    end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+    if Config.InfJump then local hum = _G.getHum() if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end end
+end)
+
+print("REHAN HUB V2 LOADED SUCCESSFULLY")
