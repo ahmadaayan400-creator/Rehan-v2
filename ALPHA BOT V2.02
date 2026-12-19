@@ -1,3 +1,7 @@
+--file name-rehan loader
+--deobf by ALPHA BOT V2.02
+--MADE BY AAYANZZ 
+
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
